@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d12">
+<title>FOOTIQ 2.0 — Automatic Football Analyzer</title>
+<style>
+:root{--bg:#090d12;--panel:#121c26;--panel2:#0c141c;--line:#293949;--txt:#eef5f7;--muted:#9aabba;--green:#8df06b;--amber:#ffc66d;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#173526 0,transparent 34%),var(--bg);color:var(--txt);font:15px/1.5 system-ui,Arial,sans-serif}
+header{padding:20px clamp(15px,4vw,40px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:950;letter-spacing:1.5px;font-size:20px;display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--green),#26955c);display:grid;place-items:center;color:#08130b}.tag{border:1px solid #42634a;color:var(--green);border-radius:30px;padding:5px 10px;font-size:11px}
+main{max-width:1100px;margin:auto;padding:24px clamp(14px,3vw,30px) 50px}.hero{margin-bottom:20px}.eyebrow{color:var(--green);font-size:11px;font-weight:850;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:8px 0}.hero p{color:var(--muted);max-width:700px;margin:8px 0}
+.card{background:linear-gradient(150deg,#15212c,#101720);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:15px}.title{font-weight:850;margin-bottom:13px;display:flex;justify-content:space-between;gap:10px}.title small{color:var(--muted);font-weight:500}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{position:relative}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;background:#0a1219;color:var(--txt);border:1px solid #344758;border-radius:10px;padding:12px;font:inherit;outline:none}.field input:focus{border-color:var(--green)}.apirow{display:grid;grid-template-columns:1fr auto;gap:10px}.apirow button{width:auto;margin:0}
+button{border:0;border-radius:11px;background:var(--green);color:#08130a;font-weight:900;font-size:14px;padding:12px 16px;cursor:pointer}button.secondary{background:#243341;color:var(--txt);border:1px solid #3a4b5a}button:disabled{opacity:.5;cursor:wait}.action{width:100%;margin-top:14px}.help{color:var(--muted);font-size:12px;margin-top:8px}.help a{color:var(--green)}
+.suggest{position:absolute;z-index:5;top:100%;left:0;right:0;background:#101b25;border:1px solid #3a4d5d;border-radius:10px;max-height:220px;overflow:auto;box-shadow:0 10px 25px #0008}.suggest button{display:block;width:100%;text-align:left;background:transparent;color:var(--txt);border-radius:0;border-bottom:1px solid #263746;font-weight:600}.suggest button:hover{background:#1b2b38}.selected{font-size:12px;color:var(--green);margin-top:5px;min-height:18px}
+.notice{border-left:3px solid var(--amber);background:#2a2115;color:#ead8b9;padding:11px 13px;border-radius:0 10px 10px 0;font-size:12px;margin-top:14px}
+.hidden{display:none!important}.status{font-size:13px;color:var(--muted);margin-top:12px}.status.error{color:var(--red)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric,.prob,.pick{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px}.metric span,.prob span{font-size:11px;color:var(--muted);display:block}.metric b{font-size:23px}.prob{text-align:center}.prob b{font-size:25px;color:var(--green);display:block}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.pick{margin-bottom:8px}.pickline{display:flex;justify-content:space-between;gap:8px;font-size:13px}.pickline strong{color:var(--green)}.bar{height:7px;border-radius:20px;background:#293b49;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green);width:0}.matches{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match{padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:12px}.match b{display:block}.muted{color:var(--muted)}footer{text-align:center;color:#718394;font-size:11px;padding-top:12px}
+@media(max-width:650px){.row,.twocol,.matches{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.apirow{grid-template-columns:1fr}.apirow button{width:100%}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">⚽</div>FOOTIQ <span style="color:var(--green)">2.0</span></div><div class="tag">AUTOMATIC MATCH ANALYZER</div></header>
+<main>
+<div class="hero"><div class="eyebrow">LIVE DATA CONNECTION • TEAM FORM • H2H</div><h1>Analisis bola <span style="color:var(--green)">otomatis.</span></h1><p>Masukkan API key gratis dan pilih dua klub. FOOTIQ mengambil 10 hasil terakhir setiap tim untuk menghitung estimasi peluang pertandingan.</p></div>
+<section class="card">
+<div class="title">01 / KONEKSI DATA <small>API-Football</small></div>
+<div class="apirow"><div class="field"><label>API KEY PRIBADI</label><input id="apiKey" type="password" placeholder="Tempel API key kamu di sini" autocomplete="off"></div><button id="showKey" class="secondary" type="button">Lihat key</button></div>
+<div class="help">Buat akun gratis di <a href="https://www.api-football.com/" target="_blank" rel="noopener">API-Football</a>, lalu ambil API key dari dashboard. Paket gratis menyediakan 100 request per hari; fitur dan cakupan dapat berubah. <a href="https://www.api-football.com/pricing" target="_blank" rel="noopener">Lihat batas paket</a>.</div>
+<div class="notice">Jangan masukkan API key ke dalam kode GitHub. Masukkan hanya pada kolom ini. Key tidak disimpan oleh halaman ini; jika halaman di-refresh, kamu perlu memasukkannya lagi. Karena website ini publik, siapa pun dapat memakai key miliknya sendiri.</div>
+</section>
+<section class="card">
+<div class="title">02 / PILIH PERTANDINGAN <small>Cari nama klub</small></div>
+<div class="row">
+<div class="field"><label>TIM KANDANG</label><input id="homeSearch" placeholder="Contoh: Arsenal" autocomplete="off"><div id="homeOptions" class="suggest hidden"></div><div id="homeChosen" class="selected">Belum memilih klub</div></div>
+<div class="field"><label>TIM TANDANG</label><input id="awaySearch" placeholder="Contoh: Liverpool" autocomplete="off"><div id="awayOptions" class="suggest hidden"></div><div id="awayChosen" class="selected">Belum memilih klub</div></div>
+</div>
+<button id="analyze" class="action">ANALISIS OTOMATIS ↗</button><div id="status" class="status">Masukkan API key, cari kedua klub, lalu pilih hasil pencarian.</div>
+</section>
+<section id="results" class="card hidden">
+<div class="title">03 / HASIL ANALISIS <small id="dataLabel"></small></div>
+<div class="metrics">
+<div class="metric"><span>RATA-RATA GOL KANDANG</span><b id="homeAvg">—</b></div>
+<div class="metric"><span>RATA-RATA GOL TANDANG</span><b id="awayAvg">—</b></div>
+<div class="metric"><span>H2H TERSEDIA</span><b id="h2hCount">—</b></div>
+</div>
+<div class="title" style="margin-top:18px">PROBABILITAS 1X2</div>
+<div class="metrics">
+<div class="prob"><b id="pH">—</b><span id="nameH">Menang kandang</span></div><div class="prob"><b id="pD">—</b><span>Seri</span></div><div class="prob"><b id="pA">—</b><span id="nameA">Menang tandang</span></div>
+</div>
+<div class="twocol">
+<div><div class="title">PASAR GOL</div>
+<div class="pick"><div class="pickline"><span>Prediksi skor paling mungkin</span><strong id="score">—</strong></div></div>
+<div class="pick"><div class="pickline"><span>BTTS Yes</span><strong id="btts">—</strong></div><div class="bar"><i id="bb"></i></div></div>
+<div class="pick"><div class="pickline"><span>Over 1.5</span><strong id="o15">—</strong></div><div class="bar"><i id="b15"></i></div></div>
+<div class="pick"><div class="pickline"><span>Over 2.5</span><strong id="o25">—</strong></div><div class="bar"><i id="b25"></i></div></div>
+<div class="pick"><div class="pickline"><span>Over 3.5</span><strong id="o35">—</strong></div><div class="bar"><i id="b35"></i></div></div>
+</div>
+<div><div class="title">FORM 10 PERTANDINGAN</div><div class="muted" id="formSummary"></div><div class="title" style="margin-top:18px">5 H2H TERAKHIR</div><div id="h2hList" class="matches"></div></div>
+</div>
+<div class="notice">Prediksi adalah estimasi statistik berdasarkan hasil terakhir yang tersedia, bukan kepastian. Tidak memperhitungkan secara lengkap cedera, lineup, motivasi, jadwal, atau kualitas lawan. xG bukan statistik expected goals resmi; model memakai rata-rata gol aktual sebagai pendekatan. Jangan jadikan hasil sebagai jaminan taruhan.</div>
+</section>
+
+<section id="teamNews" class="card hidden">
+<div class="title">04 / MATCH INTELLIGENCE <small>Lineup • Cedera • Cuaca</small></div>
+<div id="fixtureInfo" class="muted">Mencari jadwal pertemuan berikutnya…</div>
+<div class="twocol">
+ <div><div class="title">SUSUNAN PEMAIN</div><div id="lineupData" class="muted">Belum dimuat.</div></div>
+ <div><div class="title">CEDERA & SKORSING</div><div id="injuryData" class="muted">Belum dimuat.</div></div>
+</div>
+<div class="title" style="margin-top:18px">CUACA STADION</div><div id="weatherData" class="muted">Belum dimuat.</div>
+<div class="help">Lineup resmi mungkin belum tersedia sebelum klub mengumumkannya. Cedera dan cuaca dapat tidak tersedia untuk sebagian pertandingan/lokasi.</div>
+</section>
+
+<footer>FOOTIQ 3.0 • Data API-Football + Open-Meteo • Free tier memiliki batas pemakaian.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let homeTeam=null,awayTeam=null;
+function setStatus(t,err=false){$('status').textContent=t;$('status').className='status'+(err?' error':'')}
+async function api(path){const key=$('apiKey').value.trim();if(!key)throw Error('Masukkan API key terlebih dahulu.');const r=await fetch('https://v3.football.api-sports.io/'+path,{headers:{'x-apisports-key':key}});if(!r.ok)throw Error('Server API memberi status '+r.status+'. Periksa API key atau kuota.');const j=await r.json();if(j.errors&&Object.keys(j.errors).length)throw Error(JSON.stringify(j.errors));return j.response||[]}
+function chooseTeam(side,t){if(side==='home'){homeTeam=t;$('homeSearch').value=t.name;$('homeChosen').textContent='✓ '+t.name+' — '+(t.country||'');$('homeOptions').classList.add('hidden')}else{awayTeam=t;$('awaySearch').value=t.name;$('awayChosen').textContent='✓ '+t.name+' — '+(t.country||'');$('awayOptions').classList.add('hidden')}}
+async function searchTeam(side){const input=$(side+'Search'),box=$(side+'Options'),q=input.value.trim();if(q.length<3)return;try{box.innerHTML='<button type="button">Mencari klub…</button>';box.classList.remove('hidden');const data=await api('teams?search='+encodeURIComponent(q));box.innerHTML='';if(!data.length){box.innerHTML='<button type="button">Klub tidak ditemukan</button>';return}data.slice(0,8).forEach(x=>{const t=x.team,b=document.createElement('button');b.type='button';b.textContent=t.name+' — '+(t.country||'');b.onclick=()=>chooseTeam(side,t);box.appendChild(b)})}catch(e){box.innerHTML='';setStatus(e.message,true)}}
+let debounce={};['home','away'].forEach(s=>$(s+'Search').addEventListener('input',()=>{if(s==='home')homeTeam=null;else awayTeam=null;clearTimeout(debounce[s]);debounce[s]=setTimeout(()=>searchTeam(s),500)}));
+$('showKey').onclick=()=>{const i=$('apiKey');i.type=i.type==='password'?'text':'password';$('showKey').textContent=i.type==='password'?'Lihat key':'Sembunyikan'};
+function poisson(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function pct(v){return (v*100).toFixed(1)+'%'}
+function avg(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:0}
+function stats(fixtures,teamId){let gf=[],ga=[],wins=0,draws=0,loss=0;fixtures.forEach(f=>{const h=f.teams.home.id===teamId;const scored=h?f.goals.home:f.goals.away,conceded=h?f.goals.away:f.goals.home;if(scored==null||conceded==null)return;gf.push(scored);ga.push(conceded);if(scored>conceded)wins++;else if(scored===conceded)draws++;else loss++});return {gf,ga,wins,draws,loss,n:gf.length,scored:avg(gf),conceded:avg(ga)}}
+function dateStr(d){return new Date(d).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}
+async function runAnalysis(){
+ if(!homeTeam||!awayTeam){setStatus('Cari dan pilih kedua klub dari daftar saran terlebih dahulu.',true);return}
+ if(homeTeam.id===awayTeam.id){setStatus('Pilih dua klub yang berbeda.',true);return}
+ $('analyze').disabled=true;$('results').classList.add('hidden');setStatus('Mengambil 10 pertandingan terakhir dan data H2H…');
+ try{
+  const season=new Date().getMonth()>=6?new Date().getFullYear():new Date().getFullYear()-1;
+  const [hf,af,h2h]=await Promise.all([
+   api('fixtures?team='+homeTeam.id+'&last=10&season='+season),
+   api('fixtures?team='+awayTeam.id+'&last=10&season='+season),
+   api('fixtures/headtohead?h2h='+homeTeam.id+'-'+awayTeam.id+'&last=5')
+  ]);
+  const finished=x=>x.filter(f=>['FT','AET','PEN'].includes(f.fixture.status.short)&&f.goals.home!==null&&f.goals.away!==null);
+  const H=stats(finished(hf),homeTeam.id),A=stats(finished(af),awayTeam.id);
+  if(H.n<3||A.n<3)throw Error('Data pertandingan belum cukup. Coba klub lain atau periksa musim kompetisi.');
+  // Form-based goal expectation. A small home advantage is included; capped to keep estimates stable.
+  const lh=Math.max(.15,Math.min(4,(H.scored+A.conceded)/2*1.08));
+  const la=Math.max(.15,Math.min(4,(A.scored+H.conceded)/2*.94));
+  let pH=0,pD=0,pA=0,btts=0,overs=[0,0,0],best=0,score='—';
+  for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const p=poisson(lh,i)*poisson(la,j);if(i>j)pH+=p;else if(i===j)pD+=p;else pA+=p;if(i&&j)btts+=p;if(i+j>1)overs[0]+=p;if(i+j>2)overs[1]+=p;if(i+j>3)overs[2]+=p;if(p>best){best=p;score=i+' – '+j}}
+  const total=pH+pD+pA;pH/=total;pD/=total;pA/=total;
+  $('homeAvg').textContent=H.scored.toFixed(2)+' / '+H.conceded.toFixed(2);$('awayAvg').textContent=A.scored.toFixed(2)+' / '+A.conceded.toFixed(2);$('h2hCount').textContent=h2h.length;
+  $('pH').textContent=pct(pH);$('pD').textContent=pct(pD);$('pA').textContent=pct(pA);$('nameH').textContent='Menang '+homeTeam.name;$('nameA').textContent='Menang '+awayTeam.name;
+  $('score').textContent=score;$('btts').textContent=pct(btts);$('bb').style.width=pct(btts);['o15','o25','o35'].forEach((id,i)=>{$(id).textContent=pct(overs[i]);$('b'+[15,25,35][i]).style.width=pct(overs[i])});
+  $('formSummary').innerHTML='<b>'+homeTeam.name+'</b>: '+H.wins+' menang, '+H.draws+' seri, '+H.loss+' kalah dari '+H.n+' laga.<br><br><b>'+awayTeam.name+'</b>: '+A.wins+' menang, '+A.draws+' seri, '+A.loss+' kalah dari '+A.n+' laga.';
+  const list=$('h2hList');list.innerHTML='';if(!h2h.length)list.textContent='Belum ada data H2H.';else h2h.slice(0,5).forEach(f=>{const d=document.createElement('div');d.className='match';d.innerHTML='<span class="muted">'+dateStr(f.fixture.date)+'</span><b>'+f.teams.home.name+'</b><b>'+f.goals.home+' – '+f.goals.away+'</b><b>'+f.teams.away.name+'</b>';list.appendChild(d)});
+  $('dataLabel').textContent='Musim '+season+' • '+H.n+' & '+A.n+' laga terakhir';$('results').classList.remove('hidden');setStatus('Analisis selesai. Data berhasil diambil dari API-Football.');
+ }catch(e){setStatus(e.message||'Terjadi kesalahan saat mengambil data.',true)}finally{$('analyze').disabled=false}
+}
+
+async function loadMatchIntel(){
+ const panel=$('teamNews');panel.classList.remove('hidden');
+ $('fixtureInfo').textContent='Mencari jadwal pertemuan berikutnya…';
+ $('lineupData').textContent='Memuat susunan pemain…';$('injuryData').textContent='Memuat daftar absen…';$('weatherData').textContent='Memuat prakiraan cuaca…';
+ try{
+  const [hn,an]=await Promise.all([api('fixtures?team='+homeTeam.id+'&next=10'),api('fixtures?team='+awayTeam.id+'&next=10')]);
+  const awayIds=new Set(an.map(x=>x.fixture.id));
+  const upcoming=hn.filter(x=>awayIds.has(x.fixture.id)).sort((a,b)=>new Date(a.fixture.date)-new Date(b.fixture.date))[0];
+  if(!upcoming){
+   $('fixtureInfo').textContent='Tidak ditemukan jadwal head-to-head mendatang dalam 10 pertandingan berikutnya. Data lineup dan cedera spesifik pertandingan belum dapat dimuat.';
+   $('lineupData').textContent='Belum ada fixture.';$('injuryData').textContent='Belum ada fixture.';$('weatherData').textContent='Lokasi stadion belum tersedia.';return;
+  }
+  const fx=upcoming.fixture,venue=upcoming.fixture.venue||{};
+  $('fixtureInfo').textContent=homeTeam.name+' vs '+awayTeam.name+' • '+new Date(fx.date).toLocaleString('id-ID')+' • '+(venue.name||'Stadion belum diketahui')+' • '+(venue.city||'');
+  const [lu,inj]=await Promise.all([
+   api('fixtures/lineups?fixture='+fx.id).catch(()=>[]),
+   api('injuries?fixture='+fx.id).catch(()=>[])
+  ]);
+  if(!lu.length){$('lineupData').textContent='Lineup resmi belum tersedia. Biasanya diumumkan sekitar 20–40 menit sebelum kick-off, jika kompetisi menyediakan data.'}
+  else{
+   $('lineupData').innerHTML='';
+   lu.forEach(t=>{
+    const wrap=document.createElement('div');wrap.className='match';
+    const head=document.createElement('b');head.textContent=(t.team?.name||'Tim')+' • '+(t.formation||'Formasi belum ada');wrap.appendChild(head);
+    const coach=document.createElement('div');coach.className='muted';coach.textContent='Pelatih: '+(t.coach?.name||'—');wrap.appendChild(coach);
+    const h=document.createElement('b');h.textContent='Starting XI';wrap.appendChild(h);
+    (t.startXI||[]).forEach(x=>{const d=document.createElement('div');d.textContent=(x.player?.number??'')+' '+(x.player?.name||'Pemain');wrap.appendChild(d)});
+    const bench=document.createElement('div');bench.className='muted';bench.textContent='Cadangan: '+(t.substitutes||[]).map(x=>x.player?.name).filter(Boolean).join(', ');wrap.appendChild(bench);$('lineupData').appendChild(wrap);
+   });
+  }
+  if(!inj.length){$('injuryData').textContent='Tidak ada laporan cedera/skorsing yang dikembalikan API untuk fixture ini. Ini tidak menjamin semua pemain tersedia.'}
+  else{
+   $('injuryData').innerHTML='';
+   inj.forEach(x=>{const d=document.createElement('div');d.className='match';d.textContent=(x.player?.name||'Pemain')+' — '+(x.team?.name||'Tim')+' • '+(x.player?.type||'Status')+' • '+(x.player?.reason||'Alasan belum tersedia');$('injuryData').appendChild(d)});
+  }
+  if(venue.city){
+   try{
+    const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(venue.city)+'&count=1&language=id&format=json').then(r=>r.json());
+    if(geo.results?.length){
+     const g=geo.results[0],w=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+g.latitude+'&longitude='+g.longitude+'&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code&timezone=auto').then(r=>r.json());
+     const c=w.current;$('weatherData').textContent='Lokasi perkiraan: '+g.name+' • Suhu '+c.temperature_2m+'°C • Kelembapan '+c.relative_humidity_2m+'% • Curah hujan '+c.precipitation+' mm • Angin '+c.wind_speed_10m+' km/jam. Ini cuaca saat ini, bukan prakiraan tepat waktu kick-off.';
+    }else $('weatherData').textContent='Lokasi kota stadion tidak ditemukan oleh layanan cuaca.';
+   }catch(e){$('weatherData').textContent='Data cuaca tidak dapat dimuat saat ini.'}
+  }else $('weatherData').textContent='Kota stadion tidak tersedia dari sumber pertandingan.';
+ }catch(e){$('fixtureInfo').textContent='Gagal memuat informasi pertandingan: '+e.message;$('lineupData').textContent='Tidak tersedia.';$('injuryData').textContent='Tidak tersedia.';$('weatherData').textContent='Tidak tersedia.'}
+}
+
+$('analyze').addEventListener('click',async()=>{await runAnalysis();if(!$('results').classList.contains('hidden'))await loadMatchIntel()});
+</script></body></html>
