@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d12">
+<title>FOOTIQ — Football Analytics</title>
+<style>
+:root{--bg:#090d12;--panel:#111923;--panel2:#16212d;--line:#263545;--text:#edf4f7;--muted:#91a2b2;--green:#8df06b;--green2:#42c878;--amber:#ffc66d;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#183326 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{padding:22px clamp(16px,4vw,42px) 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1.5px;font-size:20px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--green),#238e5a);display:grid;place-items:center;color:#07120b;font-size:20px}
+.tag{font-size:11px;color:var(--green);border:1px solid #416b4b;border-radius:30px;padding:5px 10px;letter-spacing:1px}
+main{max-width:1180px;margin:auto;padding:24px clamp(14px,3vw,30px) 50px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.08;margin:7px 0}.hero p{color:var(--muted);margin:8px 0 0;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{background:linear-gradient(150deg,#141f2a,#101720);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 12px 35px #0002}.setup{grid-column:span 7}.side{grid-column:span 5}.results{grid-column:span 12}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-weight:800}.section-title small{color:var(--muted);font-weight:500}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input{width:100%;background:#0b1219;color:var(--text);border:1px solid #304152;border-radius:10px;padding:12px;font:inherit;outline:none}.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px #8df06b18}.teamnames{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:13px}.teamnames input{font-weight:750;font-size:16px}
+button{border:0;border-radius:11px;background:var(--green);color:#08130a;font-weight:900;font-size:15px;padding:13px 18px;cursor:pointer;width:100%;margin-top:15px}button:active{transform:scale(.99)}.hint{font-size:11px;color:var(--muted);margin-top:10px}
+.metric{background:#0c141c;border:1px solid #263746;border-radius:13px;padding:14px}.metric .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.metric .v{font-size:25px;font-weight:900;margin-top:4px}.metric .sub{font-size:11px;color:var(--muted)}
+.sidegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.readout{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #263545;gap:10px}.readout:last-child{border:0}.readout span{color:var(--muted);font-size:13px}.readout b{font-size:14px}
+.bar{height:9px;background:#263545;border-radius:20px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:20px}
+.result-top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.prob{background:#0b141c;border:1px solid #263545;border-radius:13px;padding:14px;text-align:center}.prob b{display:block;font-size:26px;color:var(--green)}.prob span{font-size:12px;color:var(--muted)}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.subhead{font-size:13px;font-weight:800;margin:2px 0 10px}.pick{background:#0b141c;border:1px solid #263545;border-radius:12px;padding:13px;margin-bottom:9px}.pickrow{display:flex;justify-content:space-between;gap:8px;font-size:13px}.pickrow strong{color:var(--green)}.note{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2115;border-radius:0 9px 9px 0;color:#e8d4b1;font-size:12px;margin-top:14px}
+footer{text-align:center;color:#718394;font-size:11px;padding:25px 12px 0}
+@media(max-width:760px){.setup,.side{grid-column:span 12}.hero{align-items:start}.twocol{grid-template-columns:1fr}}
+@media(max-width:420px){.fields,.teamnames{grid-template-columns:1fr}.result-top{grid-template-columns:1fr 1fr}.result-top .prob:last-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⚽</div>FOOTIQ <span style="color:var(--green)">ANALYTICS</span></div><div class="tag">FREE MATCH ANALYZER</div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">DATA • FORM • PROBABILITY</div><h1>Analisis pertandingan,<br><span style="color:var(--green)">lebih terukur.</span></h1><p>Masukkan statistik kedua tim untuk mendapatkan estimasi peluang 1X2, gol, dan BTTS. Analisis ini berbasis input kamu, bukan data live otomatis.</p></div></section>
+<div class="grid">
+<section class="card setup">
+<div class="section-title">01 / DATA PERTANDINGAN <small>Isi statistik rata-rata</small></div>
+<div class="teamnames"><div class="field"><label>TIM KANDANG</label><input id="home" value="Arsenal"></div><div class="field"><label>TIM TANDANG</label><input id="away" value="Liverpool"></div></div>
+<div class="fields">
+<div class="field"><label>Kandang — rata-rata gol cetak</label><input id="hsc" type="number" min="0" max="6" step=".1" value="1.8"></div>
+<div class="field"><label>Tandang — rata-rata gol cetak</label><input id="asc" type="number" min="0" max="6" step=".1" value="1.6"></div>
+<div class="field"><label>Kandang — rata-rata kebobolan</label><input id="hco" type="number" min="0" max="6" step=".1" value="0.9"></div>
+<div class="field"><label>Tandang — rata-rata kebobolan</label><input id="aco" type="number" min="0" max="6" step=".1" value="1.1"></div>
+<div class="field"><label>Rata-rata gol liga per tim (opsional)</label><input id="league" type="number" min=".1" max="4" step=".1" value="1.4"></div>
+<div class="field"><label>Keunggulan kandang (0–1)</label><input id="adv" type="number" min="0" max="1" step=".05" value="0.15"></div>
+</div>
+<button onclick="analyze()">ANALISIS PERTANDINGAN ↗</button>
+<div class="hint">Tips: gunakan rata-rata 5–10 pertandingan terakhir dan kompetisi yang sama. Hindari mencampur data liga dengan piala.</div>
+</section>
+<aside class="card side">
+<div class="section-title">02 / RINGKASAN <small>Estimasi model</small></div>
+<div class="sidegrid">
+<div class="metric"><div class="k">Expected goals</div><div class="v" id="xg">1.82 : 1.55</div><div class="sub">Kandang : Tandang</div></div>
+<div class="metric"><div class="k">Prediksi skor</div><div class="v" id="score">2 – 1</div><div class="sub">Skor paling mungkin</div></div>
+</div>
+<div style="margin-top:17px">
+<div class="readout"><span>BTTS — kedua tim cetak gol</span><b id="btts">—</b></div>
+<div class="readout"><span>Over 2.5 gol</span><b id="over">—</b></div>
+<div class="readout"><span>Under 2.5 gol</span><b id="under">—</b></div>
+<div class="readout"><span>Total gol ekspektasi</span><b id="total">—</b></div>
+</div>
+</aside>
+<section class="card results">
+<div class="section-title">03 / HASIL ANALISIS <small id="status">Contoh data — tekan analisis untuk menghitung</small></div>
+<div class="result-top">
+<div class="prob"><b id="pH">—</b><span id="labelH">Menang kandang</span></div>
+<div class="prob"><b id="pD">—</b><span>Seri</span></div>
+<div class="prob"><b id="pA">—</b><span id="labelA">Menang tandang</span></div>
+</div>
+<div class="twocol">
+<div><div class="subhead">PASAR GOL</div><div class="pick"><div class="pickrow"><span>Over 1.5</span><strong id="o15">—</strong></div><div class="bar"><i id="bo15" style="width:0%"></i></div></div><div class="pick"><div class="pickrow"><span>Over 2.5</span><strong id="o25">—</strong></div><div class="bar"><i id="bo25" style="width:0%"></i></div></div><div class="pick"><div class="pickrow"><span>Over 3.5</span><strong id="o35">—</strong></div><div class="bar"><i id="bo35" style="width:0%"></i></div></div></div>
+<div><div class="subhead">KESIMPULAN MODEL</div><div class="pick"><div class="pickrow"><span>1X (kandang/seri)</span><strong id="dc1">—</strong></div></div><div class="pick"><div class="pickrow"><span>X2 (seri/tandang)</span><strong id="dc2">—</strong></div></div><div class="pick"><div class="pickrow"><span>BTTS Yes</span><strong id="byes">—</strong></div></div><div class="pick"><div class="pickrow"><span>BTTS No</span><strong id="bno">—</strong></div></div></div>
+</div>
+<div class="note">Penting: ini estimasi matematis dari statistik yang kamu masukkan, bukan kepastian hasil atau saran taruhan. Model belum memperhitungkan cedera, susunan pemain, jadwal padat, motivasi, cuaca, dan perubahan odds. Selalu cek informasi terbaru.</div>
+</section>
+</div>
+<footer>FOOTIQ ANALYTICS • Versi gratis • Dibuat untuk analisis, bukan jaminan prediksi.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function pct(x){return (x*100).toFixed(1)+'%'}
+function pois(l,k){return Math.exp(-l)*Math.pow(l,k)/fact(k)}
+function fact(n){let x=1;for(let i=2;i<=n;i++)x*=i;return x}
+function analyze(){
+ const hs=+el('hsc').value,as=+el('asc').value,hc=+el('hco').value,ac=+el('aco').value,L=+el('league').value,adv=+el('adv').value;
+ if([hs,as,hc,ac,L,adv].some(x=>!Number.isFinite(x)||x<0)||L<=0||adv>1){alert('Periksa kembali angka yang dimasukkan.');return}
+ const lh=Math.max(.05,((hs+ac)/2)*(1+adv)),la=Math.max(.05,((as+hc)/2)*(1-adv*.5));
+ let ph=0,pd=0,pa=0,bt=0,score=[0,0],best=-1,over=[0,0,0],total=0;
+ for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){
+  const p=pois(lh,i)*pois(la,j);if(i>j)ph+=p;else if(i===j)pd+=p;else pa+=p;
+  if(i>0&&j>0)bt+=p;if(i+j>1)over[0]+=p;if(i+j>2)over[1]+=p;if(i+j>3)over[2]+=p;
+  if(p>best){best=p;score=[i,j]}
+ }
+ const sum=ph+pd+pa;ph/=sum;pd/=sum;pa/=sum;
+ const btts= (1-Math.exp(-lh))*(1-Math.exp(-la));
+ const o2=over[1];
+ el('xg').textContent=lh.toFixed(2)+' : '+la.toFixed(2);el('score').textContent=score[0]+' – '+score[1];
+ el('btts').textContent=pct(btts);el('over').textContent=pct(o2);el('under').textContent=pct(1-o2);el('total').textContent=(lh+la).toFixed(2);
+ el('pH').textContent=pct(ph);el('pD').textContent=pct(pd);el('pA').textContent=pct(pa);
+ el('labelH').textContent='Menang '+(el('home').value||'kandang');el('labelA').textContent='Menang '+(el('away').value||'tandang');
+ ['o15','o25','o35'].forEach((id,i)=>el(id).textContent=pct(over[i]));
+ ['bo15','bo25','bo35'].forEach((id,i)=>el(id).style.width=(over[i]*100)+'%');
+ el('dc1').textContent=pct(ph+pd);el('dc2').textContent=pct(pa+pd);el('byes').textContent=pct(btts);el('bno').textContent=pct(1-btts);
+ el('status').textContent='Dihitung dari statistik input • bukan data live';
+}
+analyze();
+</script>
+</body></html>
